@@ -1,0 +1,142 @@
+name: iOS-Apps bauen
+on:
+  schedule:
+    - cron: "17 1 * * *"   # 866: jede Nacht ca. 2:17 Uhr – baut nur, wenn sich seit dem letzten TestFlight-Build etwas geändert hat
+  workflow_dispatch:
+    inputs:
+      apps:
+        description: "Welche Apps zu TestFlight? (mit Leerzeichen getrennt, z. B.: fas t_bogestra zub leitstelle)"
+        default: "fas"
+      modus:
+        description: "testflight = signieren + zu TestFlight hochladen · ipa = alte unsignierte IPAs (Sideloadly)"
+        default: "testflight"
+permissions:
+  contents: write   # 867: nach dem Hochladen ein Release „tf-<Build>“ anlegen (daran erkennen die Apps eine neue Version)
+jobs:
+  build:
+    runs-on: macos-15-intel
+    timeout-minutes: 90
+    env:
+      ALLE: "t_bogestra t_groeger t_mesenhohl t_broemmel t_nx t_hst t_hsbnrw t_sonstiges zub leitstelle fas karte fahrschule mitglieder"
+      APPS: ${{ github.event.inputs.apps || vars.NACHT_APPS || 'fas' }}
+      MODUS: ${{ github.event.inputs.modus || 'testflight' }}
+      ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+      ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+      TEAM_ID: ${{ secrets.TEAM_ID }}
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+      - name: Geändert seit dem letzten TestFlight-Build?
+        if: github.event_name == 'schedule'
+        run: |
+          git fetch --tags --force >/dev/null 2>&1 || true
+          L=$(git tag -l 'tf-*' --sort=-v:refname | head -1)
+          if [ -n "$L" ] && [ -z "$(git diff --name-only "$L" HEAD)" ]; then echo "Nichts geändert seit $L – kein Nacht-Build."; echo "## Nacht-Build: nichts geändert seit $L" >> $GITHUB_STEP_SUMMARY; echo "NICHTS=1" >> $GITHUB_ENV; fi
+      - name: Dateien ordnen
+        if: env.NICHTS != '1'
+        run: |
+          xcodebuild -version
+          mkdir -p Sources WidgetSources
+          find . -name '*.swift' -not -name 'FASWidget.swift' -not -path './.git/*' -not -path './Sources/*' -not -path './WidgetSources/*' -exec cp {} Sources/ \;
+          W=$(find . -name 'FASWidget.swift' -not -path './.git/*' -not -path './WidgetSources/*' | head -1); [ -n "$W" ] && cp "$W" WidgetSources/
+          cp Sources/LiveAttribute.swift WidgetSources/
+          PV=$(find . -name 'PrivacyInfo.xcprivacy' -not -path './.git/*' -not -path './Sources/*' -not -path './WidgetSources/*' | head -1); cp "$PV" Sources/; cp "$PV" WidgetSources/
+          for f in Info.plist WidgetInfo.plist project.yml asc.py; do
+            P=$(find . -name "$f" -not -path './.git/*' -not -path './Sources/*' -not -path './build/*' | head -1); [ -n "$P" ] && [ "$P" != "./$f" ] && cp "$P" "$f"
+          done
+          for k in $ALLE; do
+            d=Assets-$k.xcassets/AppIcon.appiconset; mkdir -p $d
+            I=$(find . -name "icon-$k.png" -not -path './.git/*' -not -path './Assets-*' | head -1); cp "$I" $d/icon.png
+            echo '{ "info" : { "author" : "xcode", "version" : 1 } }' > Assets-$k.xcassets/Contents.json
+            echo '{ "images" : [ { "filename" : "icon.png", "idiom" : "universal", "platform" : "ios", "size" : "1024x1024" } ], "info" : { "author" : "xcode", "version" : 1 } }' > $d/Contents.json
+          done
+          ls Sources WidgetSources
+      - name: XcodeGen installieren
+        if: env.NICHTS != '1'
+        run: brew install xcodegen
+      - name: Projekt erzeugen
+        if: env.NICHTS != '1'
+        run: xcodegen generate
+
+      # ---------------------------------------------------------------- TestFlight (signiert, mit bezahltem Apple-Developer-Konto)
+      - name: Schlüssel prüfen
+        if: env.MODUS == 'testflight' && env.NICHTS != '1'
+        env:
+          ASC_KEY: ${{ secrets.ASC_KEY }}
+        run: |
+          fehlt=""; for s in ASC_KEY_ID ASC_ISSUER_ID TEAM_ID; do [ -z "${!s}" ] && fehlt="$fehlt $s"; done; [ -z "$ASC_KEY" ] && fehlt="$fehlt ASC_KEY"
+          if [ -n "$fehlt" ]; then echo "## Es fehlen Secrets:$fehlt" >> $GITHUB_STEP_SUMMARY; echo "Unter Settings → Secrets and variables → Actions eintragen." >> $GITHUB_STEP_SUMMARY; exit 1; fi
+          printf '%s\n' "$ASC_KEY" > "$RUNNER_TEMP/AuthKey.p8"
+          grep -q "BEGIN PRIVATE KEY" "$RUNNER_TEMP/AuthKey.p8" || { echo "## ASC_KEY ist kein gültiger Schlüssel (der ganze Inhalt der .p8-Datei inkl. BEGIN/END-Zeilen gehört hinein)" >> $GITHUB_STEP_SUMMARY; exit 1; }
+          python3 -m venv "$RUNNER_TEMP/v" && "$RUNNER_TEMP/v/bin/pip" install -q pyjwt cryptography
+          ASC_KEY_PATH="$RUNNER_TEMP/AuthKey.p8" "$RUNNER_TEMP/v/bin/python" asc.py geraet
+      - name: Signieren und zu TestFlight hochladen
+        if: env.MODUS == 'testflight' && env.NICHTS != '1'
+        run: |
+          set -o pipefail
+          KP="$RUNNER_TEMP/AuthKey.p8"; AUTH="-allowProvisioningUpdates -authenticationKeyPath $KP -authenticationKeyID $ASC_KEY_ID -authenticationKeyIssuerID $ASC_ISSUER_ID"
+          BN=$(( ${{ github.run_number }} + 100 ))
+          cat > ExportOptions.plist <<EOF
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0"><dict>
+            <key>method</key><string>app-store-connect</string>
+            <key>destination</key><string>upload</string>
+            <key>teamID</key><string>$TEAM_ID</string>
+            <key>signingStyle</key><string>automatic</string>
+            <key>uploadSymbols</key><true/>
+            <key>manageAppVersionAndBuildNumber</key><false/>
+          </dict></plist>
+          EOF
+          echo "## TestFlight (Build $BN)" >> $GITHUB_STEP_SUMMARY
+          fehler=0; ok=""
+          for k in $APPS; do
+            echo "=== $k ==="
+            BID=$(awk -v t="  $k:" '$0==t{f=1} f&&/PRODUCT_BUNDLE_IDENTIFIER/{print $2; exit}' project.yml)
+            xcodebuild -project ITCS.xcodeproj -scheme $k -configuration Release -destination 'generic/platform=iOS' -archivePath build/$k.xcarchive archive $AUTH \
+              DEVELOPMENT_TEAM=$TEAM_ID CODE_SIGN_STYLE=Automatic CODE_SIGNING_ALLOWED=YES CODE_SIGNING_REQUIRED=YES CODE_SIGN_IDENTITY="Apple Development" \
+              CURRENT_PROJECT_VERSION=$BN ITCS_REPO=${{ github.repository }} > arch-$k.log 2>&1 || { echo "- ❌ **$k**: Bauen/Signieren fehlgeschlagen" >> $GITHUB_STEP_SUMMARY; grep -E "error:|Error" arch-$k.log | head -15 | sed 's/^/    /' >> $GITHUB_STEP_SUMMARY || true; cat arch-$k.log >> build.log; fehler=1; continue; }
+            if ! ASC_KEY_PATH="$KP" "$RUNNER_TEMP/v/bin/python" asc.py app "$BID"; then
+              echo "- ⚠️ **$k**: In App Store Connect gibt es noch keine App mit der Bundle-ID \`$BID\`. Dort unter „Apps → + → Neue App“ anlegen (Bundle-ID aus der Liste wählen), dann hier neu starten." >> $GITHUB_STEP_SUMMARY; fehler=1; continue
+            fi
+            xcodebuild -exportArchive -archivePath build/$k.xcarchive -exportOptionsPlist ExportOptions.plist -exportPath out/$k $AUTH > up-$k.log 2>&1 \
+              && { echo "- ✅ **$k** ist hochgeladen – in ca. 10–30 Min. in TestFlight" >> $GITHUB_STEP_SUMMARY; ok="$ok $k"; } \
+              || { echo "- ❌ **$k**: Hochladen fehlgeschlagen" >> $GITHUB_STEP_SUMMARY; grep -iE "error|fail" up-$k.log | head -15 | sed 's/^/    /' >> $GITHUB_STEP_SUMMARY || true; cat up-$k.log >> build.log; fehler=1; }
+          done
+          if [ -n "$ok" ]; then   # 867: Merker für den Update-Hinweis in den Apps
+            GH_TOKEN=${{ github.token }} gh release create "tf-$BN" --target "${{ github.sha }}" --title "TestFlight-Build $BN" --notes "$(echo $ok)" || echo "Release konnte nicht angelegt werden"
+          fi
+          exit $fehler
+
+      # ---------------------------------------------------------------- alte unsignierte IPAs (Sideloadly)
+      - name: Alle Apps unsigniert bauen
+        if: env.MODUS == 'ipa' && env.NICHTS != '1'
+        run: |
+          set -o pipefail
+          mkdir -p out
+          for k in $ALLE; do
+            echo "=== $k ==="
+            xcodebuild -project ITCS.xcodeproj -scheme $k -configuration Release -sdk iphoneos -derivedDataPath build \
+              CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build > build-$k.log 2>&1 || { grep -E "error:" build-$k.log | head -30; cat build-$k.log >> build.log; exit 1; }
+            cat build-$k.log >> build.log
+            APP="build/Build/Products/Release-iphoneos/ITCS-$k.app"
+            test -f "$APP/Info.plist" || { echo "App $k fehlt"; ls -la build/Build/Products/Release-iphoneos; exit 1; }
+            rm -rf Payload; mkdir Payload; ditto "$APP" "Payload/ITCS-$k.app"
+            rm -f out/ITCS-$k.ipa; ditto -c -k --sequesterRsrc --keepParent Payload out/ITCS-$k.ipa
+            unzip -l out/ITCS-$k.ipa | grep -q "Payload/ITCS-$k.app/Info.plist" || { echo "IPA $k kaputt"; exit 1; }
+          done
+          ls -la out
+      - name: Fehler zusammenfassen
+        if: failure()
+        run: |
+          echo "## Fehler-Details" >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+          (grep -E "error:" build.log 2>/dev/null || echo "siehe Schritte oben") | head -40 >> $GITHUB_STEP_SUMMARY
+          echo '```' >> $GITHUB_STEP_SUMMARY
+      - name: IPAs hochladen
+        if: env.MODUS == 'ipa' && env.NICHTS != '1'
+        uses: actions/upload-artifact@v4
+        with:
+          name: ITCS-iOS-Apps
+          path: out/*.ipa
