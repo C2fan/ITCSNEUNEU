@@ -1,0 +1,461 @@
+name: ITCS
+options:
+  bundleIdPrefix: de.ibiscontroll
+  deploymentTarget:
+    iOS: '15.0'
+settings:
+  base:
+    MARKETING_VERSION: '1.2'
+    CURRENT_PROJECT_VERSION: '3'
+    TARGETED_DEVICE_FAMILY: 1,2
+    GENERATE_INFOPLIST_FILE: false
+    INFOPLIST_FILE: Info.plist
+    ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+    CODE_SIGNING_ALLOWED: false
+    CODE_SIGNING_REQUIRED: false
+    CODE_SIGN_IDENTITY: ''
+    SWIFT_VERSION: '5.0'
+    ITCS_REPO: ''
+targets:
+  t_bogestra:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-t_bogestra.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-t_bogestra
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-bogestra
+        ITCS_MODUS: t_bogestra
+        ITCS_NAME: Bogestra
+    dependencies:
+    - target: t_bogestra_widget
+      embed: true
+      codeSign: true
+  t_bogestra_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_t_bogestra
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-bogestra.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: NURLIVE
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+  t_groeger:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-t_groeger.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-t_groeger
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-groeger
+        ITCS_MODUS: t_groeger
+        ITCS_NAME: Gröger
+    dependencies:
+    - target: t_groeger_widget
+      embed: true
+      codeSign: true
+  t_groeger_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_t_groeger
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-groeger.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: NURLIVE
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+  t_mesenhohl:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-t_mesenhohl.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-t_mesenhohl
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-mesenhohl
+        ITCS_MODUS: t_mesenhohl
+        ITCS_NAME: Mesenhohl
+    dependencies:
+    - target: t_mesenhohl_widget
+      embed: true
+      codeSign: true
+  t_mesenhohl_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_t_mesenhohl
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-mesenhohl.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: NURLIVE
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+  t_broemmel:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-t_broemmel.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-t_broemmel
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-broemmel
+        ITCS_MODUS: t_broemmel
+        ITCS_NAME: Brömmel
+    dependencies:
+    - target: t_broemmel_widget
+      embed: true
+      codeSign: true
+  t_broemmel_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_t_broemmel
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-broemmel.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: NURLIVE
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+  t_nx:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-t_nx.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-t_nx
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-nx
+        ITCS_MODUS: t_nx
+        ITCS_NAME: NX Terminal
+    dependencies:
+    - target: t_nx_widget
+      embed: true
+      codeSign: true
+  t_nx_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_t_nx
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-nx.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: NURLIVE
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+  t_hst:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-t_hst.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-t_hst
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-hst
+        ITCS_MODUS: t_hst
+        ITCS_NAME: HST
+    dependencies:
+    - target: t_hst_widget
+      embed: true
+      codeSign: true
+  t_hst_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_t_hst
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-hst.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: NURLIVE
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+  t_hsbnrw:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-t_hsbnrw.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-t_hsbnrw
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-hsbnrw
+        ITCS_MODUS: t_hsbnrw
+        ITCS_NAME: HSB Terminal
+    dependencies:
+    - target: t_hsbnrw_widget
+      embed: true
+      codeSign: true
+  t_hsbnrw_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_t_hsbnrw
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-hsbnrw.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: NURLIVE
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+  t_sonstiges:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-t_sonstiges.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-t_sonstiges
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-sonstiges
+        ITCS_MODUS: t_sonstiges
+        ITCS_NAME: Sonstige
+    dependencies:
+    - target: t_sonstiges_widget
+      embed: true
+      codeSign: true
+  t_sonstiges_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_t_sonstiges
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.t-sonstiges.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: NURLIVE
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+  zub:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-zub.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-zub
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.zub
+        ITCS_MODUS: zub
+        ITCS_NAME: Zub
+  leitstelle:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-leitstelle.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-leitstelle
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.leitstelle
+        ITCS_MODUS: leitstelle
+        ITCS_NAME: Leitstelle
+    entitlements:
+      path: leitstelle.entitlements
+      properties:
+        com.apple.security.application-groups:
+        - group.de.ibiscontroll.itcs
+    dependencies:
+    - target: leitstelle_widget
+      embed: true
+      codeSign: true
+  leitstelle_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_leitstelle
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.leitstelle.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: LAGEW
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+    entitlements:
+      path: leitstelle_widget.entitlements
+      properties:
+        com.apple.security.application-groups:
+        - group.de.ibiscontroll.itcs
+  fas:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-fas.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-fas
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.fas
+        ITCS_MODUS: fas
+        ITCS_NAME: Fahrgastinfo
+    entitlements:
+      path: fas.entitlements
+      properties:
+        com.apple.security.application-groups:
+        - group.de.ibiscontroll.itcs
+    dependencies:
+    - target: fas_widget
+      embed: true
+      codeSign: true
+  fas_widget:
+    type: app-extension
+    platform: iOS
+    deploymentTarget: '17.0'
+    sources:
+    - WidgetSources
+    settings:
+      base:
+        PRODUCT_NAME: Widget_fas
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.fas.widget
+        INFOPLIST_FILE: WidgetInfo.plist
+        ASSETCATALOG_COMPILER_APPICON_NAME: ''
+        SKIP_INSTALL: 'YES'
+        APPLICATION_EXTENSION_API_ONLY: 'YES'
+        SWIFT_ACTIVE_COMPILATION_CONDITIONS: FASW
+    dependencies:
+    - sdk: WidgetKit.framework
+    - sdk: SwiftUI.framework
+    - sdk: ActivityKit.framework
+    - sdk: AppIntents.framework
+    entitlements:
+      path: fas_widget.entitlements
+      properties:
+        com.apple.security.application-groups:
+        - group.de.ibiscontroll.itcs
+  karte:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-karte.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-karte
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.karte
+        ITCS_MODUS: karte
+        ITCS_NAME: Live-Karte
+  fahrschule:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-fahrschule.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-fahrschule
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.fahrschule
+        ITCS_MODUS: fahrschule
+        ITCS_NAME: Fahrschule
+  mitglieder:
+    type: application
+    platform: iOS
+    scheme: {}
+    sources:
+    - Sources
+    - Assets-mitglieder.xcassets
+    settings:
+      base:
+        PRODUCT_NAME: ITCS-mitglieder
+        PRODUCT_BUNDLE_IDENTIFIER: de.ibiscontroll.itcs.mitglieder
+        ITCS_MODUS: mitglieder
+        ITCS_NAME: Mitglieder

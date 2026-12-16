@@ -1,0 +1,53 @@
+ITCS als einzelne iOS-Apps
+==========================
+
+NEU: TestFlight (bezahltes Apple-Developer-Konto) + iPhone-Widget „Abfahrten“ (App Fahrgastinfo)
+-----------------------------------------------------------------------------------------------
+Einmalig einrichten:
+ 1. App Store Connect → Benutzer und Zugriff → Integrationen → App-Store-Connect-API → Team-Schlüssel → „+“
+    Name: GitHub, Zugriff: ADMIN → erzeugen. Die .p8-Datei herunterladen (geht nur EINMAL!).
+    Auf der Seite stehen außerdem die „Schlüssel-ID“ und oben die „Aussteller-ID“ (Issuer ID).
+ 2. Team-ID: developer.apple.com/account → Mitgliedschaft → „Team-ID“ (10 Zeichen).
+ 3. GitHub-Repository → Settings → Secrets and variables → Actions → „New repository secret“, vier Stück:
+      ASC_KEY_ID     = Schlüssel-ID
+      ASC_ISSUER_ID  = Aussteller-ID
+      ASC_KEY        = kompletter Text der .p8-Datei (mit -----BEGIN PRIVATE KEY----- und -----END PRIVATE KEY-----)
+      TEAM_ID        = Team-ID
+ 4. (Neu) Der Workflow baut jede Nacht automatisch – aber nur, wenn du seit dem letzten TestFlight-Build Dateien geändert hast.
+    Welche Apps nachts gebaut werden: Settings → Secrets and variables → Actions → Reiter „Variables“ → „New repository variable“
+    Name NACHT_APPS, Wert z. B.: fas leitstelle t_bogestra   (ohne Variable: nur fas). Hochladen allein startet keinen Build mehr.
+    Sofort bauen: Actions → „iOS-Apps bauen“ → „Run workflow“ → bei „apps“ z. B. „fas“ (oder mehrere: fas t_bogestra zub).
+    Beim ERSTEN Lauf meldet die Zusammenfassung „noch keine App mit der Bundle-ID …“:
+    App Store Connect → Apps → „+“ → Neue App → Plattform iOS, Name (z. B. „ITCS Fahrgastinfo“), Sprache Deutsch,
+    Bundle-ID aus der Liste wählen (z. B. de.ibiscontroll.itcs.fas), SKU beliebig (z. B. itcs-fas) → Erstellen.
+    Dann den Workflow nochmal starten.
+ 5. Nach 10–30 Min. ist die App in TestFlight: App „TestFlight“ aus dem App Store laden, mit derselben Apple-ID anmelden → Installieren.
+    Kollegen: App Store Connect → App → TestFlight → Interne Tester (bis 100, brauchen einen Zugang im Team).
+
+Widget: In der App Fahrgastinfo eine Haltestelle → „Widget“ → „📌 Als iPhone-Widget verwenden“.
+Dann Home-Bildschirm lange drücken → „+“ → „Fahrgastinfo“ → klein/mittel/groß (auch Sperrbildschirm).
+Das Widget zeigt die nächsten Abfahrten mit Live-Verspätung und zählt jede Minute herunter.
+Den Fahrplan rechnet die App aus – öffnest du sie mal ein paar Tage gar nicht, zeigt das Widget „App kurz öffnen“.
+
+Mehrere Widgets: In der App bei jeder gewünschten Haltestelle „Widget“ → „Zu meinen iPhone-Widgets“ (bis 6).
+Dann Widget lange drücken → „Widget bearbeiten“ → Haltestelle wählen, optional „Nur Linien“ (z. B. 302 308) und „Nur Richtung“.
+Leitstelle-Widget „Lage“: in der Leitstellen-App → Werkzeuge → „iPhone-Widget Lage“ → Verbinden (Funktion „l_lagewidget“ muss an sein).
+Live-Aktivität: Reisebegleiter in der Fahrgastinfo starten bzw. im Terminal einen Kurs anmelden (Funktion „t_live“) → Sperrbildschirm + Dynamic Island.
+Update-Hinweis: Gibt es in TestFlight einen neueren Build, zeigt die App oben „Neue Version in TestFlight“.
+Widgets und Live-Aktivitäten brauchen iOS 17 oder neuer.
+
+Alte unsignierte IPAs (Sideloadly) gibt es weiter: Run workflow → modus „ipa“.
+
+Jedes Werkzeug ist eine eigene App mit eigenem Symbol, startet direkt (ohne Auswahl) und läuft nach dem
+ersten Öffnen auch OFFLINE aus dem Speicher:
+  Terminals: Bogestra · Gröger · Mesenhohl · Brömmel · NX · HST · HSB · Sonstige (je eigene Farbe + Name im Symbol)
+  Zub · Leitstelle · Fahrgastinfo · Live-Karte · Fahrschule · Mitglieder
+
+Bauen: Alle Dateien dieses Ordners in ein NEUES GitHub-Repository hochladen (auch .github/workflows/ios.yml).
+Unter „Actions → iOS-Apps bauen“ entstehen alle 14 Apps; unten bei „Artifacts“ „ITCS-iOS-Apps“ laden → darin ITCS-t_bogestra.ipa, ITCS-zub.ipa usw.
+Aufspielen wie bisher mit Sideloadly (oder SideStore).
+
+Wichtig bei kostenloser Apple-ID: höchstens 3 selbst installierte Apps gleichzeitig pro iPhone
+und höchstens 10 neue App-Kennungen pro Woche. Also nur die Apps aufspielen, die du wirklich brauchst.
+
+Startadresse ändern: in der App unten links „…“ → „Adresse ändern …“ (wird gemerkt, kein neues Bauen nötig).
